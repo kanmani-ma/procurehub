@@ -1,4 +1,3 @@
-
 -- PROCUREHUB DATABASE TABLES
 -- Supabase already creates and manages your database.
 
@@ -51,3 +50,4 @@ ALTER TABLE vendors ENABLE ROW LEVEL SECURITY;
 ALTER TABLE purchase_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE quotations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE purchase_orders ENABLE ROW LEVEL SECURITY;
+
