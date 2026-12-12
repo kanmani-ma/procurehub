@@ -1,1070 +1,187 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ProcureHub | Procurement Management</title>
-
+<title>ProcureHub | Procurement & Vendor Management</title>
 <style>
-:root {
-  --navy:#14243b;
-  --blue:#315ee8;
-  --bg:#f5f7fb;
-  --ink:#1c2940;
-  --muted:#78859a;
-  --line:#e6eaf1;
-  --green:#13866c;
-  --red:#c44747;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--ink);
-  font-family:Arial,Segoe UI,sans-serif
-}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer;border:0;border-radius:8px}
-.layout{min-height:100vh}
-.sidebar{
-  position:fixed;inset:0 auto 0 0;width:245px;
-  background:var(--navy);color:white;padding:25px 16px;
-  display:flex;flex-direction:column
-}
-.brand{font-size:21px;font-weight:bold;padding:0 10px 35px}
-.brand b{color:#8ca9ff}
-.nav-label{font-size:10px;color:#8492a8;margin:15px 12px 8px}
-.nav{
-  display:flex;gap:12px;align-items:center;padding:12px;
-  color:#c2ccdc;background:transparent;text-align:left;
-  margin:3px 0;width:100%
-}
-.nav.active,.nav:hover{background:#263c5d;color:white}
-.nav .ico{width:20px}
-.side-bottom{margin-top:auto;color:#b9c5d7;font-size:11px}
-.main{margin-left:245px;padding:30px 4%;max-width:1600px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:15px}
-.eyebrow{font-size:10px;color:var(--blue);font-weight:bold}
-.top h1{font-size:25px;margin:5px 0}
-.sub{color:var(--muted);font-size:12px}
-.primary{background:var(--blue);color:white;padding:11px 15px}
-.secondary{background:#eef3ff;color:var(--blue);padding:9px 12px}
-.danger{background:#fff0f0;color:var(--red);padding:8px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:28px 0}
-.stat,.panel{
-  background:white;border:1px solid var(--line);
-  border-radius:12px;padding:17px;margin-bottom:18px
-}
-.stat strong{display:block;font-size:27px;margin:10px 0}
-.stat small,.panel p{color:var(--muted);font-size:11px}
-.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
-.panel h2{font-size:16px;margin:0}
-.toolbar{display:flex;gap:9px;align-items:center}
-input,select,textarea{
-  border:1px solid var(--line);border-radius:8px;
-  padding:10px;background:white;color:var(--ink)
-}
-.search{width:220px}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line)}
-th{font-size:10px;color:var(--muted)}
-.strong{font-weight:bold}
-.muted{color:var(--muted)}
-.pill{display:inline-block;border-radius:20px;padding:5px 8px;font-size:10px;background:#eee}
-.pill.Approved,.pill.Delivered{background:#e7f6ef;color:var(--green)}
-.pill.Pending,.pill.Submitted,.pill.In-progress{background:#fff5df;color:#b7791f}
-.pill.Rejected,.pill.Cancelled{background:#fff0f0;color:var(--red)}
-.actions{display:flex;gap:6px;flex-wrap:wrap}
-.action{background:#f0f3fa;padding:7px 9px;font-size:10px}
-.hidden{display:none!important}
-.page{display:none}
-.page.active{display:block}
-.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
-.barrow{display:grid;grid-template-columns:110px 1fr 35px;gap:10px;margin:15px 0;font-size:11px}
-.bar{height:8px;background:#edf0f5;border-radius:10px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--blue)}
-.empty{text-align:center;color:var(--muted);padding:30px}
-.modal{
-  position:fixed;inset:0;background:#0c172b99;
-  display:grid;place-items:center;padding:18px;z-index:5
-}
-.modalbox{
-  background:white;width:min(520px,100%);
-  max-height:90vh;overflow:auto;border-radius:14px;
-  padding:23px;position:relative
-}
-.modalbox h2{margin:0 0 17px}
-.close{position:absolute;right:16px;top:13px;background:none;font-size:24px}
-.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.field{margin-bottom:12px}
-.field label{display:block;font-size:11px;font-weight:bold;margin-bottom:6px}
-.field input,.field select,.field textarea{width:100%}
-.wide{grid-column:1/-1}
-.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
-.toast{
-  position:fixed;bottom:20px;right:20px;
-  background:#18263c;color:white;padding:12px;
-  border-radius:9px;z-index:9;display:none
-}
-.toast.show{display:block}
-.rating{color:#d18a16}
-@media(max-width:1000px){
-  .stats{grid-template-columns:repeat(2,1fr)}
-  .grid2{grid-template-columns:1fr}
-}
-@media(max-width:680px){
-  .sidebar{width:58px;padding:18px 6px}
-  .brand{font-size:0;padding:0 8px 25px}
-  .brand:first-letter{font-size:20px}
-  .nav-label,.nav span:not(.ico),.side-bottom{display:none}
-  .nav{justify-content:center}
-  .main{margin-left:58px;padding:20px 12px}
-  .top{align-items:flex-start}
-  .top h1{font-size:19px}
-  .panel{overflow-x:auto;padding:13px}
-  .panel-head{align-items:flex-start;flex-direction:column}
-  .formgrid{grid-template-columns:1fr}
-  .wide{grid-column:auto}
-  table{min-width:620px}
-}
+:root{--navy:#14243b;--blue:#315ee8;--pale:#eef3ff;--bg:#f5f7fb;--ink:#1c2940;--muted:#78859a;--line:#e6eaf1;--green:#13866c;--orange:#b7791f;--red:#c44747}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Segoe UI,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:8px}.layout{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:var(--navy);color:#fff;padding:25px 16px;display:flex;flex-direction:column}.brand{font-size:21px;font-weight:800;letter-spacing:-.5px;padding:0 10px 35px}.brand b{color:#8ca9ff}.nav-label{font-size:10px;letter-spacing:1.5px;color:#8492a8;padding:0 12px;margin:15px 0 8px}.nav{display:flex;align-items:center;gap:12px;padding:12px;border-radius:8px;color:#c2ccdc;background:transparent;text-align:left;margin:3px 0;width:100%;font-size:13px}.nav:hover,.nav.active{background:#263c5d;color:#fff}.nav .ico{width:20px;text-align:center;font-size:16px}.side-bottom{margin-top:auto;color:#b9c5d7;font-size:11px;padding:14px 10px;border-top:1px solid #30415b}.main{margin-left:245px;padding:30px 4%;max-width:1600px}.top{display:flex;align-items:center;justify-content:space-between;gap:15px}.eyebrow{font-size:10px;letter-spacing:1.5px;color:var(--blue);font-weight:800;margin:0 0 7px}.top h1{font-size:25px;margin:0}.sub{color:var(--muted);font-size:12px;margin:7px 0 0}.primary{background:var(--blue);color:white;padding:11px 15px;font-weight:650}.primary:hover{background:#234bd0}.secondary{background:var(--pale);color:var(--blue);padding:9px 12px;font-weight:650}.danger{background:#fff0f0;color:var(--red);padding:8px 10px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:28px 0}.stat{background:white;border:1px solid var(--line);border-radius:12px;padding:17px}.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:27px;margin:10px 0 4px}.stat small{color:var(--muted);font-size:10px}.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.panel h2{font-size:16px;margin:0}.panel p{font-size:11px;color:var(--muted);margin:5px 0 0}.toolbar{display:flex;gap:9px;align-items:center}.search,input,select,textarea{border:1px solid var(--line);border-radius:8px;padding:10px 11px;background:#fff;color:var(--ink);outline:none}.search{width:220px;font-size:12px}.search:focus,input:focus,select:focus,textarea:focus{border-color:var(--blue)}table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;color:var(--muted);font-weight:600;font-size:10px;letter-spacing:.4px;padding:12px 9px;border-bottom:1px solid var(--line)}td{padding:13px 9px;border-bottom:1px solid #f0f2f6}tr:last-child td{border-bottom:0}.strong{font-weight:700}.muted{color:var(--muted)}.pill{display:inline-block;border-radius:20px;padding:5px 8px;font-size:10px;font-weight:650;background:#f0f2f6;color:#667085}.pill.Approved,.pill.Delivered,.pill.Active{background:#e7f6ef;color:var(--green)}.pill.Pending,.pill.Submitted,.pill.In-progress{background:#fff5df;color:var(--orange)}.pill.Rejected,.pill.Cancelled{background:#fff0f0;color:var(--red)}.actions{display:flex;gap:6px;flex-wrap:wrap}.action{background:#f0f3fa;color:#45536b;padding:7px 9px;font-size:10px}.action:hover{background:#e5ebfa}.hidden{display:none!important}.page{display:none}.page.active{display:block}.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}.barrow{display:grid;grid-template-columns:110px 1fr 35px;gap:10px;align-items:center;margin:15px 0;font-size:11px}.bar{height:8px;background:#edf0f5;border-radius:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);border-radius:10px}.vendor-card{border:1px solid var(--line);padding:13px;border-radius:9px;margin:9px 0;display:flex;justify-content:space-between;gap:10px}.vendor-card strong{font-size:12px}.vendor-card small{display:block;color:var(--muted);margin-top:5px;font-size:10px}.empty{text-align:center;color:var(--muted);padding:30px;font-size:12px}.modal{position:fixed;inset:0;background:#0c172b99;display:grid;place-items:center;padding:18px;z-index:5}.modalbox{background:white;width:min(520px,100%);max-height:90vh;overflow:auto;border-radius:14px;padding:23px;position:relative}.modalbox h2{margin:0 0 17px;font-size:19px}.close{position:absolute;right:16px;top:13px;background:none;font-size:24px;color:#8893a5}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin-bottom:12px}.field label{display:block;font-size:11px;font-weight:650;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;font-size:12px}.wide{grid-column:1/-1}.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}.toast{position:fixed;bottom:20px;right:20px;background:#18263c;color:white;padding:12px 16px;border-radius:9px;font-size:12px;opacity:0;transition:.2s;z-index:9}.toast.show{opacity:1}.rating{color:#d18a16;letter-spacing:1px}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.sidebar{width:205px}.main{margin-left:205px}}
+@media(max-width:680px){.sidebar{width:58px;padding:18px 6px}.brand{font-size:0;padding:0 8px 25px}.brand:first-letter{font-size:20px}.nav-label,.nav span:not(.ico),.side-bottom{display:none}.nav{justify-content:center;padding:12px 5px}.main{margin-left:58px;padding:20px 12px}.top{align-items:flex-start}.top h1{font-size:19px}.top .primary{font-size:10px;padding:10px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:22px}.stat-top{font-size:9px}.panel{padding:13px;overflow-x:auto}.panel-head{align-items:flex-start;flex-direction:column}.search{width:100%}.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}table{min-width:620px}}
 </style>
 </head>
-
 <body>
 <div class="layout">
-
 <aside class="sidebar">
   <div class="brand">Procure<b>Hub</b></div>
   <div class="nav-label">WORKSPACE</div>
-
   <button class="nav active" data-page="dashboard"><span class="ico">▦</span><span>Dashboard</span></button>
   <button class="nav" data-page="vendors"><span class="ico">♙</span><span>Vendor management</span></button>
   <button class="nav" data-page="requests"><span class="ico">▤</span><span>Purchase requests</span></button>
   <button class="nav" data-page="quotations"><span class="ico">▧</span><span>Quotations</span></button>
   <button class="nav" data-page="orders"><span class="ico">▣</span><span>Purchase orders</span></button>
   <button class="nav" data-page="performance"><span class="ico">▥</span><span>Vendor performance</span></button>
-
-  <div class="side-bottom">ProcureHub · Shared Supabase database</div>
+  <div class="side-bottom">ProcureHub · Procurement workspace<br>Demo data is saved in this browser.</div>
 </aside>
-
 <main class="main">
+  <header class="top">
+    <div><p class="eyebrow">PROCUREMENT WORKSPACE</p><h1 id="pageTitle">Dashboard overview</h1><p class="sub">Manage suppliers, purchasing and approvals in one place.</p></div>
+    <button class="primary" id="quickAdd">＋ New purchase request</button>
+  </header>
 
-<header class="top">
-  <div>
-    <p class="eyebrow">PROCUREMENT WORKSPACE</p>
-    <h1 id="pageTitle">Dashboard overview</h1>
-    <p class="sub">
-      Manage suppliers, purchases and approvals.
-      <span id="connectionStatus">Connecting...</span>
-    </p>
-  </div>
-  <button class="primary" id="quickAdd">＋ New purchase request</button>
-</header>
-
-<!-- DASHBOARD -->
-<section id="dashboard" class="page active">
-
-  <div class="stats">
-    <article class="stat">Registered vendors<strong id="vendorCount">0</strong></article>
-    <article class="stat">Open requests<strong id="requestCount">0</strong></article>
-    <article class="stat">Active orders<strong id="orderCount">0</strong></article>
-    <article class="stat">Total purchase value<strong id="purchaseValue">₹0</strong></article>
-  </div>
-
-  <div class="grid2">
-    <section class="panel">
-      <div class="panel-head">
-        <div><h2>Recent purchase requests</h2></div>
-        <button class="secondary" onclick="showPage('requests')">View all</button>
-      </div>
-      <div id="recentRequests"></div>
-    </section>
-
-    <section class="panel">
-      <h2>Procurement summary</h2>
-      <div id="summaryBars"></div>
-    </section>
-  </div>
-
-  <section class="panel">
-    <div class="panel-head">
-      <h2>Recent purchase orders</h2>
-      <button class="secondary" onclick="showPage('orders')">View orders</button>
+  <section id="dashboard" class="page active">
+    <div class="stats">
+      <article class="stat"><div class="stat-top">Registered vendors <span>♙</span></div><strong id="vendorCount">0</strong><small>Suppliers in your directory</small></article>
+      <article class="stat"><div class="stat-top">Open requests <span>▤</span></div><strong id="requestCount">0</strong><small>Awaiting a decision</small></article>
+      <article class="stat"><div class="stat-top">Active purchase orders <span>▣</span></div><strong id="orderCount">0</strong><small>Orders not yet delivered</small></article>
+      <article class="stat"><div class="stat-top">Total purchase value <span>₹</span></div><strong id="purchaseValue">₹0</strong><small>Value of recorded purchase orders</small></article>
     </div>
-    <div id="recentOrders"></div>
-  </section>
-</section>
-
-<!-- VENDORS -->
-<section id="vendors" class="page">
-  <section class="panel">
-    <div class="panel-head">
-      <h2>Vendor directory</h2>
-      <div class="toolbar">
-        <input class="search" id="vendorSearch" placeholder="Search vendors">
-        <button class="primary" onclick="openModal('vendorModal')">＋ Add vendor</button>
-      </div>
+    <div class="grid2">
+      <section class="panel"><div class="panel-head"><div><h2>Recent purchase requests</h2><p>Latest requests submitted by your team</p></div><button class="secondary" onclick="showPage('requests')">View all</button></div><div id="recentRequests"></div></section>
+      <section class="panel"><div class="panel-head"><div><h2>Procurement summary</h2><p>Purchase order status overview</p></div></div><div id="summaryBars"></div></section>
     </div>
-    <div id="vendorTable"></div>
+    <section class="panel"><div class="panel-head"><div><h2>Recent purchase orders</h2><p>Track the latest supplier orders</p></div><button class="secondary" onclick="showPage('orders')">View orders</button></div><div id="recentOrders"></div></section>
   </section>
-</section>
 
-<!-- REQUESTS -->
-<section id="requests" class="page">
-  <section class="panel">
-    <div class="panel-head">
-      <h2>Purchase requests</h2>
-      <div class="toolbar">
-        <input class="search" id="requestSearch" placeholder="Search requests">
-        <button class="primary" onclick="openModal('requestModal')">＋ New request</button>
-      </div>
+  <section id="vendors" class="page">
+    <section class="panel"><div class="panel-head"><div><h2>Vendor directory</h2><p>Manage supplier details and contact information.</p></div><div class="toolbar"><input class="search" id="vendorSearch" placeholder="Search vendors..."><button class="primary" onclick="openModal('vendorModal')">＋ Add vendor</button></div></div><div id="vendorTable"></div></section>
+  </section>
+
+  <section id="requests" class="page">
+    <section class="panel"><div class="panel-head"><div><h2>Purchase requests</h2><p>Create requests and manage approval decisions.</p></div><div class="toolbar"><input class="search" id="requestSearch" placeholder="Search requests..."><button class="primary" onclick="openModal('requestModal')">＋ New request</button></div></div><div id="requestTable"></div></section>
+  </section>
+
+  <section id="quotations" class="page">
+    <section class="panel"><div class="panel-head"><div><h2>Supplier quotations</h2><p>Record and compare vendor quotations before placing an order.</p></div><button class="primary" onclick="openModal('quoteModal')">＋ Add quotation</button></div><div id="quoteTable"></div></section>
+  </section>
+
+  <section id="orders" class="page">
+    <section class="panel"><div class="panel-head"><div><h2>Purchase orders</h2><p>Monitor order progress from placement to delivery.</p></div><button class="primary" onclick="openModal('orderModal')">＋ Create order</button></div><div id="orderTable"></div></section>
+  </section>
+
+  <section id="performance" class="page">
+    <div class="stats">
+      <article class="stat"><div class="stat-top">Average vendor rating</div><strong id="avgRating">—</strong><small>Based on vendor ratings</small></article>
+      <article class="stat"><div class="stat-top">On-time delivery</div><strong id="onTime">—</strong><small>Average across vendors</small></article>
+      <article class="stat"><div class="stat-top">Total vendors</div><strong id="perfVendors">0</strong><small>In the supplier directory</small></article>
+      <article class="stat"><div class="stat-top">Delivered orders</div><strong id="deliveredCount">0</strong><small>Orders marked delivered</small></article>
     </div>
-    <div id="requestTable"></div>
+    <section class="panel"><div class="panel-head"><div><h2>Vendor performance report</h2><p>Compare supplier ratings and delivery reliability.</p></div></div><div id="performanceTable"></div></section>
   </section>
-</section>
-
-<!-- QUOTATIONS -->
-<section id="quotations" class="page">
-  <section class="panel">
-    <div class="panel-head">
-      <h2>Supplier quotations</h2>
-      <button class="primary" onclick="openModal('quoteModal')">＋ Add quotation</button>
-    </div>
-    <div id="quoteTable"></div>
-  </section>
-</section>
-
-<!-- ORDERS -->
-<section id="orders" class="page">
-  <section class="panel">
-    <div class="panel-head">
-      <h2>Purchase orders</h2>
-      <button class="primary" onclick="openModal('orderModal')">＋ Create order</button>
-    </div>
-    <div id="orderTable"></div>
-  </section>
-</section>
-
-<!-- PERFORMANCE -->
-<section id="performance" class="page">
-  <div class="stats">
-    <article class="stat">Average vendor rating<strong id="avgRating">—</strong></article>
-    <article class="stat">Total vendors<strong id="perfVendors">0</strong></article>
-    <article class="stat">Delivered orders<strong id="deliveredCount">0</strong></article>
-  </div>
-  <section class="panel">
-    <h2>Vendor performance report</h2>
-    <div id="performanceTable"></div>
-  </section>
-</section>
-
 </main>
 </div>
 
-<!-- VENDOR FORM -->
-<div class="modal hidden" id="vendorModal">
-<div class="modalbox">
-<button class="close" onclick="closeModal('vendorModal')">×</button>
-<h2>Add new vendor</h2>
-<form id="vendorForm">
-<div class="formgrid">
-<div class="field"><label>Company name</label><input name="name" required></div>
-<div class="field"><label>Contact person</label><input name="contact" required></div>
-<div class="field"><label>Email</label><input name="email" type="email" required></div>
-<div class="field"><label>Phone</label><input name="phone" required></div>
-<div class="field"><label>Category</label>
-<select name="category">
-<option>IT & Electronics</option>
-<option>Office Supplies</option>
-<option>Raw Materials</option>
-<option>Logistics</option>
-<option>Services</option>
-<option>Other</option>
-</select></div>
-<div class="field"><label>Rating</label><input name="rating" type="number" min="1" max="5" step=".1" value="4"></div>
-<div class="field wide"><label>Address</label><input name="address"></div>
-</div>
-<div class="form-actions">
-<button type="button" class="secondary" onclick="closeModal('vendorModal')">Cancel</button>
-<button class="primary">Save vendor</button>
-</div>
-</form>
-</div>
-</div>
+<!-- Vendor modal -->
+<div class="modal hidden" id="vendorModal"><div class="modalbox"><button class="close" onclick="closeModal('vendorModal')">×</button><h2>Add new vendor</h2><form id="vendorForm"><div class="formgrid">
+<div class="field"><label>Vendor / company name</label><input name="name" required placeholder="ABC Supplies"></div>
+<div class="field"><label>Contact person</label><input name="contact" required placeholder="Contact name"></div>
+<div class="field"><label>Email</label><input name="email" type="email" required placeholder="vendor@example.com"></div>
+<div class="field"><label>Phone</label><input name="phone" required placeholder="+91..."></div>
+<div class="field"><label>Category</label><select name="category"><option>IT & Electronics</option><option>Office Supplies</option><option>Raw Materials</option><option>Logistics</option><option>Services</option><option>Other</option></select></div>
+<div class="field"><label>Vendor rating (1–5)</label><input name="rating" type="number" min="1" max="5" step=".1" value="4"></div>
+<div class="field wide"><label>Address</label><input name="address" placeholder="City, State"></div>
+</div><div class="form-actions"><button type="button" class="secondary" onclick="closeModal('vendorModal')">Cancel</button><button class="primary">Save vendor</button></div></form></div></div>
 
-<!-- REQUEST FORM -->
-<div class="modal hidden" id="requestModal">
-<div class="modalbox">
-<button class="close" onclick="closeModal('requestModal')">×</button>
-<h2>Create purchase request</h2>
-<form id="requestForm">
-<div class="formgrid">
-<div class="field"><label>Product / item</label><input name="item" required></div>
-<div class="field"><label>Requested by</label><input name="requester" required></div>
+<!-- Request modal -->
+<div class="modal hidden" id="requestModal"><div class="modalbox"><button class="close" onclick="closeModal('requestModal')">×</button><h2>Create purchase request</h2><form id="requestForm"><div class="formgrid">
+<div class="field"><label>Item / product</label><input name="item" required placeholder="Laptop computers"></div>
+<div class="field"><label>Requested by</label><input name="requester" required placeholder="Employee name"></div>
 <div class="field"><label>Quantity</label><input name="quantity" type="number" min="1" required></div>
 <div class="field"><label>Estimated budget (₹)</label><input name="budget" type="number" min="1" required></div>
-<div class="field wide"><label>Purpose</label><textarea name="purpose"></textarea></div>
-</div>
-<div class="form-actions">
-<button type="button" class="secondary" onclick="closeModal('requestModal')">Cancel</button>
-<button class="primary">Submit request</button>
-</div>
-</form>
-</div>
-</div>
+<div class="field wide"><label>Purpose / description</label><textarea name="purpose" rows="2" placeholder="Reason for purchase"></textarea></div>
+</div><div class="form-actions"><button type="button" class="secondary" onclick="closeModal('requestModal')">Cancel</button><button class="primary">Submit request</button></div></form></div></div>
 
-<!-- QUOTATION FORM -->
-<div class="modal hidden" id="quoteModal">
-<div class="modalbox">
-<button class="close" onclick="closeModal('quoteModal')">×</button>
-<h2>Add supplier quotation</h2>
-<form id="quoteForm">
-<div class="formgrid">
+<!-- Quote modal -->
+<div class="modal hidden" id="quoteModal"><div class="modalbox"><button class="close" onclick="closeModal('quoteModal')">×</button><h2>Add supplier quotation</h2><form id="quoteForm"><div class="formgrid">
 <div class="field"><label>Product / item</label><input name="item" required></div>
 <div class="field"><label>Vendor</label><select name="vendorId" id="quoteVendor" required></select></div>
 <div class="field"><label>Quoted price (₹)</label><input name="price" type="number" min="1" required></div>
 <div class="field"><label>Delivery days</label><input name="days" type="number" min="1" required></div>
-<div class="field wide"><label>Quotation reference</label><input name="reference"></div>
-</div>
-<div class="form-actions">
-<button type="button" class="secondary" onclick="closeModal('quoteModal')">Cancel</button>
-<button class="primary">Save quotation</button>
-</div>
-</form>
-</div>
-</div>
+<div class="field wide"><label>Quotation reference</label><input name="reference" placeholder="QT-2025-001"></div>
+</div><div class="form-actions"><button type="button" class="secondary" onclick="closeModal('quoteModal')">Cancel</button><button class="primary">Save quotation</button></div></form></div></div>
 
-<!-- ORDER FORM -->
-<div class="modal hidden" id="orderModal">
-<div class="modalbox">
-<button class="close" onclick="closeModal('orderModal')">×</button>
-<h2>Create purchase order</h2>
-<form id="orderForm">
-<div class="formgrid">
+<!-- Order modal -->
+<div class="modal hidden" id="orderModal"><div class="modalbox"><button class="close" onclick="closeModal('orderModal')">×</button><h2>Create purchase order</h2><form id="orderForm"><div class="formgrid">
 <div class="field"><label>Product / item</label><input name="item" required></div>
 <div class="field"><label>Vendor</label><select name="vendorId" id="orderVendor" required></select></div>
 <div class="field"><label>Order value (₹)</label><input name="amount" type="number" min="1" required></div>
 <div class="field"><label>Expected delivery date</label><input name="delivery" type="date" required></div>
-<div class="field wide"><label>Notes</label><textarea name="notes"></textarea></div>
-</div>
-<div class="form-actions">
-<button type="button" class="secondary" onclick="closeModal('orderModal')">Cancel</button>
-<button class="primary">Create order</button>
-</div>
-</form>
-</div>
-</div>
-
+<div class="field wide"><label>Notes</label><textarea name="notes" rows="2"></textarea></div>
+</div><div class="form-actions"><button type="button" class="secondary" onclick="closeModal('orderModal')">Cancel</button><button class="primary">Create order</button></div></form></div></div>
 <div class="toast" id="toast"></div>
 
-<!-- SUPABASE LIBRARY MUST LOAD BEFORE APPLICATION JAVASCRIPT -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-// ======================================
-// 1. SUPABASE CONFIGURATION
-// ======================================
-
-const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
-
-if (!window.supabase) {
-  throw new Error("Supabase library failed to load.");
-}
-
-if (SUPABASE_URL.startsWith("YOUR_") ||
-    SUPABASE_ANON_KEY.startsWith("YOUR_")) {
-  alert("Please enter your Supabase URL and public key.");
-  throw new Error("Supabase credentials missing.");
-}
-
-const supabase = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
-);
-
-// ======================================
-// 2. GLOBAL VARIABLES
-// ======================================
-
-const $ = id => document.getElementById(id);
-
-let vendors = [];
-let requests = [];
-let quotes = [];
-let orders = [];
-
-let refreshTimer = null;
-
-const money = n =>
-  "₹" + Number(n || 0).toLocaleString("en-IN");
-
-const esc = value =>
-  String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  }[c]));
-
-const vendorName = id =>
-  vendors.find(v => Number(v.id) === Number(id))?.name
-  || "Unknown vendor";
-
-const displayId = (prefix,id) => `${prefix}-${id}`;
-
-// ======================================
-// 3. MESSAGE AND ERROR HANDLING
-// ======================================
-
-function toast(message) {
-  $("toast").textContent = message;
-  $("toast").classList.add("show");
-
-  setTimeout(() => {
-    $("toast").classList.remove("show");
-  }, 3000);
-}
-
-function showError(action,error) {
-  console.error(action,error);
-
-  toast(
-    action + " failed: " +
-    (error.message || "Check Supabase settings.")
-  );
-}
-
-// ======================================
-// 4. PAGE NAVIGATION
-// ======================================
-
-function showPage(page) {
-
-  document.querySelectorAll(".page")
-    .forEach(p => p.classList.remove("active"));
-
-  $(page).classList.add("active");
-
-  document.querySelectorAll(".nav")
-    .forEach(n =>
-      n.classList.toggle("active",n.dataset.page===page)
-    );
-
-  const names = {
-    dashboard:"Dashboard overview",
-    vendors:"Vendor management",
-    requests:"Purchase requests",
-    quotations:"Supplier quotations",
-    orders:"Purchase orders",
-    performance:"Vendor performance"
-  };
-
-  $("pageTitle").textContent = names[page];
-
-  $("quickAdd").textContent =
-    page==="vendors" ? "＋ Add vendor" :
-    page==="orders" ? "＋ Create purchase order" :
-    "＋ New purchase request";
-
-  $("quickAdd").onclick = () => {
-    openModal(
-      page==="vendors" ? "vendorModal" :
-      page==="orders" ? "orderModal" :
-      "requestModal"
-    );
-  };
-}
-
-document.querySelectorAll(".nav").forEach(button => {
-  button.addEventListener("click", () => {
-    showPage(button.dataset.page);
-  });
-});
-
-$("quickAdd").onclick = () => openModal("requestModal");
-
-function openModal(id) {
-  if (id==="quoteModal" || id==="orderModal") {
-    fillVendorOptions();
-  }
-  $(id).classList.remove("hidden");
-}
-
-function closeModal(id) {
-  $(id).classList.add("hidden");
-}
-
-// ======================================
-// 5. TABLE HELPERS
-// ======================================
-
-function table(headers,rows) {
-
-  if (!rows.length) {
-    return '<div class="empty">No records found.</div>';
-  }
-
-  return `
-    <table>
-      <thead>
-        <tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr>
-      </thead>
-      <tbody>${rows.join("")}</tbody>
-    </table>
-  `;
-}
-
-function pill(status) {
-  return `<span class="pill ${esc(status)}">${esc(status)}</span>`;
-}
-
-// ======================================
-// 6. LOAD VENDOR DROPDOWNS
-// ======================================
-
-function fillVendorOptions() {
-
-  ["quoteVendor","orderVendor"].forEach(id => {
-
-    const select = $(id);
-    const current = select.value;
-
-    select.innerHTML =
-      '<option value="">Select a vendor</option>' +
-      vendors.map(v =>
-        `<option value="${v.id}">${esc(v.name)}</option>`
-      ).join("");
-
-    select.value = current;
-    select.disabled = vendors.length === 0;
-  });
-}
-
-// ======================================
-// 7. RENDER DASHBOARD
-// ======================================
-
-function render() {
-
-  $("vendorCount").textContent = vendors.length;
-
-  $("requestCount").textContent =
-    requests.filter(r=>r.status==="Pending").length;
-
-  $("orderCount").textContent =
-    orders.filter(o=>
-      o.status!=="Delivered" &&
-      o.status!=="Cancelled"
-    ).length;
-
-  $("purchaseValue").textContent =
-    money(orders.reduce((s,o)=>s+Number(o.amount),0));
-
-  // Recent requests
-
-  $("recentRequests").innerHTML = table(
-    ["REQUEST","REQUESTER","BUDGET","STATUS"],
-    requests.slice(0,4).map(r=>`
-      <tr>
-        <td><b>${esc(r.id)}</b><br>${esc(r.item)}</td>
-        <td>${esc(r.requester)}</td>
-        <td>${money(r.budget)}</td>
-        <td>${pill(r.status)}</td>
-      </tr>
-    `)
-  );
-
-  // Request summary
-
-  const counts = ["Pending","Approved","Rejected"].map(status=>({
-    status,
-    count:requests.filter(r=>r.status===status).length
-  }));
-
-  $("summaryBars").innerHTML = counts.map(c=>`
-    <div class="barrow">
-      <span>${c.status}</span>
-      <div class="bar">
-        <i style="width:${
-          requests.length ? c.count/requests.length*100 : 0
-        }%"></i>
-      </div>
-      <b>${c.count}</b>
-    </div>
-  `).join("");
-
-  // Recent orders
-
-  $("recentOrders").innerHTML = table(
-    ["ORDER","ITEM","VENDOR","VALUE","STATUS"],
-    orders.slice(0,4).map(o=>`
-      <tr>
-        <td><b>${esc(o.id)}</b></td>
-        <td>${esc(o.item)}</td>
-        <td>${esc(vendorName(o.vendorId))}</td>
-        <td>${money(o.amount)}</td>
-        <td>${pill(o.status)}</td>
-      </tr>
-    `)
-  );
-
-  // Vendor table
-
-  $("vendorTable").innerHTML = table(
-    ["VENDOR","CONTACT","CATEGORY","RATING","EMAIL","ACTIONS"],
-    vendors.filter(v=>
-      (v.name+(v.contact||"")+(v.category||""))
-        .toLowerCase()
-        .includes(($("vendorSearch").value||"").toLowerCase())
-    ).map(v=>`
-      <tr>
-        <td><b>${esc(v.name)}</b><br>${esc(v.address)}</td>
-        <td>${esc(v.contact)}<br>${esc(v.phone)}</td>
-        <td>${esc(v.category)}</td>
-        <td><span class="rating">★</span> ${Number(v.rating||0).toFixed(1)}</td>
-        <td>${esc(v.email)}</td>
-        <td>
-          <button class="action" onclick="deleteVendor(${v.id})">
-            Remove
-          </button>
-        </td>
-      </tr>
-    `)
-  );
-
-  // Purchase requests
-
-  $("requestTable").innerHTML = table(
-    ["REQUEST ID","ITEM","REQUESTED BY","QTY","BUDGET","DATE","STATUS","ACTIONS"],
-    requests.filter(r=>
-      (r.id+r.item+r.requester)
-        .toLowerCase()
-        .includes(($("requestSearch").value||"").toLowerCase())
-    ).map(r=>`
-      <tr>
-        <td><b>${esc(r.id)}</b></td>
-        <td>${esc(r.item)}</td>
-        <td>${esc(r.requester)}</td>
-        <td>${r.quantity}</td>
-        <td>${money(r.budget)}</td>
-        <td>${esc(r.date)}</td>
-        <td>${pill(r.status)}</td>
-        <td>
-          ${
-            r.status==="Pending" ? `
-              <button class="action"
-                onclick="decideRequest(${r.dbId},'Approved')">
-                Approve
-              </button>
-              <button class="action"
-                onclick="decideRequest(${r.dbId},'Rejected')">
-                Reject
-              </button>
-            ` : "—"
-          }
-        </td>
-      </tr>
-    `)
-  );
-
-  // Quotations
-
-  $("quoteTable").innerHTML = table(
-    ["QUOTE ID","ITEM","VENDOR","PRICE","DELIVERY","REFERENCE"],
-    quotes.map(q=>`
-      <tr>
-        <td><b>${esc(q.id)}</b></td>
-        <td>${esc(q.item)}</td>
-        <td>${esc(vendorName(q.vendorId))}</td>
-        <td>${money(q.price)}</td>
-        <td>${q.days} days</td>
-        <td>${esc(q.reference||"—")}</td>
-      </tr>
-    `)
-  );
-
-  // Purchase orders
-
-  $("orderTable").innerHTML = table(
-    ["ORDER ID","ITEM","VENDOR","VALUE","DELIVERY DATE","STATUS","UPDATE"],
-    orders.map(o=>`
-      <tr>
-        <td><b>${esc(o.id)}</b></td>
-        <td>${esc(o.item)}</td>
-        <td>${esc(vendorName(o.vendorId))}</td>
-        <td>${money(o.amount)}</td>
-        <td>${esc(o.delivery)}</td>
-        <td>${pill(o.status)}</td>
-        <td>
-          <select onchange="updateOrder(${o.dbId},this.value)">
-            ${["Submitted","In-progress","Delivered","Cancelled"].map(s=>
-              `<option ${o.status===s?"selected":""}>${s}</option>`
-            ).join("")}
-          </select>
-        </td>
-      </tr>
-    `)
-  );
-
-  // Performance
-
-  const avg = vendors.length
-    ? vendors.reduce((s,v)=>s+Number(v.rating||0),0)/vendors.length
-    : 0;
-
-  $("avgRating").textContent =
-    vendors.length ? avg.toFixed(1)+" / 5" : "—";
-
-  $("perfVendors").textContent = vendors.length;
-
-  $("deliveredCount").textContent =
-    orders.filter(o=>o.status==="Delivered").length;
-
-  $("performanceTable").innerHTML = table(
-    ["VENDOR","CATEGORY","RATING","ORDERS"],
-    vendors.map(v=>{
-      const count=orders.filter(o=>
-        Number(o.vendorId)===Number(v.id)
-      ).length;
-
-      return `
-        <tr>
-          <td>${esc(v.name)}</td>
-          <td>${esc(v.category)}</td>
-          <td>★ ${Number(v.rating||0).toFixed(1)} / 5</td>
-          <td>${count}</td>
-        </tr>
-      `;
-    })
-  );
-}
-
-// ======================================
-// 8. LOAD ALL DATABASE RECORDS
-// ======================================
-
-async function loadData() {
-
-  try {
-
-    const [v,r,q,o] = await Promise.all([
-
-      supabase.from("vendors")
-        .select("*")
-        .order("id",{ascending:false}),
-
-      supabase.from("purchase_requests")
-        .select("*")
-        .order("id",{ascending:false}),
-
-      supabase.from("quotations")
-        .select("*")
-        .order("id",{ascending:false}),
-
-      supabase.from("purchase_orders")
-        .select("*")
-        .order("id",{ascending:false})
-
-    ]);
-
-    for (const result of [v,r,q,o]) {
-      if (result.error) throw result.error;
-    }
-
-    vendors = v.data;
-
-    requests = r.data.map(x=>({
-      ...x,
-      dbId:x.id,
-      id:displayId("PR",x.id),
-      date:x.created_at ? x.created_at.slice(0,10) : ""
-    }));
-
-    quotes = q.data.map(x=>({
-      ...x,
-      dbId:x.id,
-      id:displayId("QT",x.id),
-      vendorId:x.vendor_id
-    }));
-
-    orders = o.data.map(x=>({
-      ...x,
-      dbId:x.id,
-      id:displayId("PO",x.id),
-      vendorId:x.vendor_id,
-      delivery:x.delivery_date || ""
-    }));
-
-    render();
-    fillVendorOptions();
-
-    $("connectionStatus").textContent =
-      " | Connected to Supabase";
-
-  } catch(error) {
-
-    $("connectionStatus").textContent =
-      " | Database connection error";
-
-    showError("Loading database records",error);
-  }
-}
-
-// ======================================
-// 9. ADD NEW VENDOR
-// ======================================
-
-$("vendorForm").onsubmit = async e => {
-
-  e.preventDefault();
-
-  const d = Object.fromEntries(new FormData(e.target));
-
-  const {error} = await supabase
-    .from("vendors")
-    .insert({
-      name:d.name,
-      contact:d.contact,
-      email:d.email,
-      phone:d.phone,
-      category:d.category,
-      rating:Number(d.rating),
-      address:d.address
-    });
-
-  if(error) return showError("Saving vendor",error);
-
-  e.target.reset();
-  closeModal("vendorModal");
-
-  await loadData();
-
-  toast("Vendor saved successfully!");
+const seed = {
+ vendors:[
+  {id:1,name:"Apex Technologies",contact:"Ravi Kumar",email:"sales@apex.example",phone:"+91 98765 43210",category:"IT & Electronics",rating:4.8,address:"Chennai",onTime:96},
+  {id:2,name:"Global Office Mart",contact:"Priya Shah",email:"orders@global.example",phone:"+91 98765 12345",category:"Office Supplies",rating:4.3,address:"Bengaluru",onTime:91},
+  {id:3,name:"Prime Industrial Co.",contact:"Arun Das",email:"info@prime.example",phone:"+91 98765 67890",category:"Raw Materials",rating:4.1,address:"Coimbatore",onTime:84}
+ ],
+ requests:[
+  {id:"PR-1001",item:"Laptop computers",requester:"Meena S",quantity:12,budget:720000,purpose:"New employee workstations",status:"Pending",date:"2025-04-12"},
+  {id:"PR-1002",item:"Office chairs",requester:"Karthik R",quantity:20,budget:90000,purpose:"Workspace expansion",status:"Approved",date:"2025-04-11"},
+  {id:"PR-1003",item:"Network switches",requester:"Anitha P",quantity:5,budget:65000,purpose:"Network upgrade",status:"Rejected",date:"2025-04-09"}
+ ],
+ quotes:[
+  {id:"QT-501",item:"Laptop computers",vendorId:1,price:58000,days:5,reference:"APX-501"},
+  {id:"QT-502",item:"Laptop computers",vendorId:2,price:60500,days:7,reference:"GOM-212"},
+  {id:"QT-503",item:"Office chairs",vendorId:2,price:4200,days:4,reference:"GOM-215"}
+ ],
+ orders:[
+  {id:"PO-2001",item:"Office chairs",vendorId:2,amount:84000,delivery:"2025-04-20",status:"In-progress"},
+  {id:"PO-2002",item:"Printer cartridges",vendorId:2,amount:18000,delivery:"2025-04-15",status:"Delivered"}
+ ]
 };
-
-// ======================================
-// 10. CREATE PURCHASE REQUEST
-// ======================================
-
-$("requestForm").onsubmit = async e => {
-
-  e.preventDefault();
-
-  const d = Object.fromEntries(new FormData(e.target));
-
-  const {error} = await supabase
-    .from("purchase_requests")
-    .insert({
-      item:d.item,
-      requester:d.requester,
-      quantity:Number(d.quantity),
-      budget:Number(d.budget),
-      purpose:d.purpose,
-      status:"Pending"
-    });
-
-  if(error) return showError("Saving purchase request",error);
-
-  e.target.reset();
-  closeModal("requestModal");
-
-  await loadData();
-
-  toast("Purchase request saved!");
-};
-
-// ======================================
-// 11. ADD QUOTATION
-// ======================================
-
-$("quoteForm").onsubmit = async e => {
-
-  e.preventDefault();
-
-  const d = Object.fromEntries(new FormData(e.target));
-
-  if(!d.vendorId) {
-    return toast("Please select a vendor.");
-  }
-
-  const {error} = await supabase
-    .from("quotations")
-    .insert({
-      item:d.item,
-      vendor_id:Number(d.vendorId),
-      price:Number(d.price),
-      days:Number(d.days),
-      reference:d.reference
-    });
-
-  if(error) return showError("Saving quotation",error);
-
-  e.target.reset();
-  closeModal("quoteModal");
-
-  await loadData();
-
-  toast("Quotation saved!");
-};
-
-// ======================================
-// 12. CREATE PURCHASE ORDER
-// ======================================
-
-$("orderForm").onsubmit = async e => {
-
-  e.preventDefault();
-
-  const d = Object.fromEntries(new FormData(e.target));
-
-  if(!d.vendorId) {
-    return toast("Please select a vendor.");
-  }
-
-  const {error} = await supabase
-    .from("purchase_orders")
-    .insert({
-      item:d.item,
-      vendor_id:Number(d.vendorId),
-      amount:Number(d.amount),
-      delivery_date:d.delivery,
-      notes:d.notes,
-      status:"Submitted"
-    });
-
-  if(error) return showError("Saving purchase order",error);
-
-  e.target.reset();
-  closeModal("orderModal");
-
-  await loadData();
-
-  toast("Purchase order saved to Supabase!");
-};
-
-// ======================================
-// 13. APPROVE OR REJECT REQUEST
-// ======================================
-
-async function decideRequest(id,status) {
-
-  const {error} = await supabase
-    .from("purchase_requests")
-    .update({status:status})
-    .eq("id",id);
-
-  if(error) return showError("Updating request",error);
-
-  await loadData();
-
-  toast("Request "+status.toLowerCase()+"!");
+function load(key){try{return JSON.parse(localStorage.getItem("ph_"+key)) ?? seed[key]}catch{return seed[key]}}
+let vendors=load("vendors"),requests=load("requests"),quotes=load("quotes"),orders=load("orders");
+function save(){localStorage.setItem("ph_vendors",JSON.stringify(vendors));localStorage.setItem("ph_requests",JSON.stringify(requests));localStorage.setItem("ph_quotes",JSON.stringify(quotes));localStorage.setItem("ph_orders",JSON.stringify(orders))}
+const $=id=>document.getElementById(id);
+const money=n=>"₹"+Number(n||0).toLocaleString("en-IN");
+const vendorName=id=>vendors.find(v=>v.id==id)?.name||"Unknown vendor";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2400)}
+function openModal(id){if(id==="quoteModal"||id==="orderModal")fillVendorOptions();$(id).classList.remove("hidden")}
+function closeModal(id){$(id).classList.add("hidden")}
+function showPage(page){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(page).classList.add("active");document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.page===page));const names={dashboard:"Dashboard overview",vendors:"Vendor management",requests:"Purchase requests",quotations:"Supplier quotations",orders:"Purchase orders",performance:"Vendor performance"};$("pageTitle").textContent=names[page];$("quickAdd").textContent=page==="vendors"?"＋ Add vendor":page==="orders"?"＋ Create purchase order":"＋ New purchase request";$("quickAdd").onclick=()=>openModal(page==="vendors"?"vendorModal":page==="orders"?"orderModal":"requestModal")}
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+$("quickAdd").onclick=()=>openModal("requestModal");
+function table(headers,rows){if(!rows.length)return '<div class="empty">No records found.</div>';return `<table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`}
+function pill(status){return `<span class="pill ${esc(status)}">${esc(status)}</span>`}
+function render(){
+ $("vendorCount").textContent=vendors.length;
+ $("requestCount").textContent=requests.filter(r=>r.status==="Pending").length;
+ $("orderCount").textContent=orders.filter(o=>o.status!=="Delivered"&&o.status!=="Cancelled").length;
+ $("purchaseValue").textContent=money(orders.reduce((s,o)=>s+Number(o.amount),0));
+ $("recentRequests").innerHTML=table(["REQUEST","REQUESTER","BUDGET","STATUS"],requests.slice(0,4).map(r=>`<tr><td><span class="strong">${esc(r.id)}</span><br>${esc(r.item)}</td><td>${esc(r.requester)}</td><td>${money(r.budget)}</td><td>${pill(r.status)}</td></tr>`));
+ const counts=["Pending","Approved","Rejected"].map(s=>({s,n:requests.filter(r=>r.status===s).length}));
+ $("summaryBars").innerHTML=counts.map(c=>`<div class="barrow"><span>${c.s}</span><div class="bar"><i style="width:${requests.length?c.n/requests.length*100:0}%"></i></div><b>${c.n}</b></div>`).join("");
+ $("recentOrders").innerHTML=table(["ORDER","ITEM","VENDOR","VALUE","STATUS"],orders.slice(0,4).map(o=>`<tr><td class="strong">${esc(o.id)}</td><td>${esc(o.item)}</td><td>${esc(vendorName(o.vendorId))}</td><td>${money(o.amount)}</td><td>${pill(o.status)}</td></tr>`));
+ $("vendorTable").innerHTML=table(["VENDOR","CONTACT","CATEGORY","RATING","EMAIL","ACTIONS"],vendors.filter(v=>(v.name+v.contact+v.category).toLowerCase().includes(($("vendorSearch")?.value||"").toLowerCase())).map(v=>`<tr><td class="strong">${esc(v.name)}<br><small class="muted">${esc(v.address)}</small></td><td>${esc(v.contact)}<br><small class="muted">${esc(v.phone)}</small></td><td>${esc(v.category)}</td><td><span class="rating">★</span> ${Number(v.rating).toFixed(1)}</td><td>${esc(v.email)}</td><td><button class="action" onclick="deleteVendor(${v.id})">Remove</button></td></tr>`));
+ $("requestTable").innerHTML=table(["REQUEST ID","ITEM","REQUESTED BY","QTY","BUDGET","DATE","STATUS","ACTIONS"],requests.filter(r=>(r.id+r.item+r.requester).toLowerCase().includes(($("requestSearch")?.value||"").toLowerCase())).map(r=>`<tr><td class="strong">${esc(r.id)}</td><td>${esc(r.item)}</td><td>${esc(r.requester)}</td><td>${r.quantity}</td><td>${money(r.budget)}</td><td>${esc(r.date)}</td><td>${pill(r.status)}</td><td><div class="actions">${r.status==="Pending"?`<button class="action" onclick="decideRequest('${r.id}','Approved')">Approve</button><button class="action" onclick="decideRequest('${r.id}','Rejected')">Reject</button>`:"—"}</div></td></tr>`));
+ $("quoteTable").innerHTML=table(["QUOTE ID","ITEM","VENDOR","PRICE","DELIVERY","REFERENCE"],quotes.map(q=>`<tr><td class="strong">${esc(q.id)}</td><td>${esc(q.item)}</td><td>${esc(vendorName(q.vendorId))}</td><td class="strong">${money(q.price)}</td><td>${q.days} days</td><td>${esc(q.reference||"—")}</td></tr>`));
+ $("orderTable").innerHTML=table(["ORDER ID","ITEM","VENDOR","ORDER VALUE","EXPECTED DELIVERY","STATUS","UPDATE"],orders.map(o=>`<tr><td class="strong">${esc(o.id)}</td><td>${esc(o.item)}</td><td>${esc(vendorName(o.vendorId))}</td><td>${money(o.amount)}</td><td>${esc(o.delivery)}</td><td>${pill(o.status)}</td><td><select aria-label="Update order status" onchange="updateOrder('${o.id}',this.value)"><option ${o.status==="Submitted"?"selected":""}>Submitted</option><option ${o.status==="In-progress"?"selected":""}>In-progress</option><option ${o.status==="Delivered"?"selected":""}>Delivered</option><option ${o.status==="Cancelled"?"selected":""}>Cancelled</option></select></td></tr>`));
+ const avg=vendors.length?vendors.reduce((s,v)=>s+Number(v.rating),0)/vendors.length:0,onTime=vendors.length?vendors.reduce((s,v)=>s+Number(v.onTime||0),0)/vendors.length:0;
+ $("avgRating").textContent=vendors.length?avg.toFixed(1)+" / 5":"—";$("onTime").textContent=vendors.length?Math.round(onTime)+"%":"—";$("perfVendors").textContent=vendors.length;$("deliveredCount").textContent=orders.filter(o=>o.status==="Delivered").length;
+ $("performanceTable").innerHTML=table(["VENDOR","CATEGORY","RATING","ON-TIME DELIVERY","ORDERS","PERFORMANCE"],vendors.map(v=>{let n=orders.filter(o=>o.vendorId==v.id).length;return `<tr><td class="strong">${esc(v.name)}</td><td>${esc(v.category)}</td><td><span class="rating">★</span> ${Number(v.rating).toFixed(1)} / 5</td><td>${v.onTime||0}%</td><td>${n}</td><td>${(v.onTime||0)>=90?"Excellent":(v.onTime||0)>=80?"Good":"Needs review"}</td></tr>`}));
 }
-
-// ======================================
-// 14. UPDATE ORDER STATUS
-// ======================================
-
-async function updateOrder(id,status) {
-
-  const {error} = await supabase
-    .from("purchase_orders")
-    .update({status:status})
-    .eq("id",id);
-
-  if(error) return showError("Updating order",error);
-
-  await loadData();
-
-  toast("Order status updated!");
-}
-
-// ======================================
-// 15. DELETE VENDOR
-// ======================================
-
-async function deleteVendor(id) {
-
-  if(!confirm("Remove this vendor?")) return;
-
-  const {error} = await supabase
-    .from("vendors")
-    .delete()
-    .eq("id",id);
-
-  if(error) return showError("Removing vendor",error);
-
-  await loadData();
-
-  toast("Vendor removed!");
-}
-
-// ======================================
-// 16. SEARCH
-// ======================================
-
-$("vendorSearch").addEventListener("input",render);
-$("requestSearch").addEventListener("input",render);
-
-document.querySelectorAll(".modal").forEach(m=>{
-  m.addEventListener("click",e=>{
-    if(e.target===m) m.classList.add("hidden");
-  });
-});
-
-// ======================================
-// 17. REALTIME SYNCHRONIZATION
-// ======================================
-
-const realtimeChannel = supabase.channel("procurehub-live")
-
-  .on("postgres_changes",{
-    event:"*",schema:"public",table:"vendors"
-  },scheduleRefresh)
-
-  .on("postgres_changes",{
-    event:"*",schema:"public",table:"purchase_requests"
-  },scheduleRefresh)
-
-  .on("postgres_changes",{
-    event:"*",schema:"public",table:"quotations"
-  },scheduleRefresh)
-
-  .on("postgres_changes",{
-    event:"*",schema:"public",table:"purchase_orders"
-  },scheduleRefresh)
-
-  .subscribe(status=>{
-
-    if(status==="SUBSCRIBED") {
-      $("connectionStatus").textContent =
-        " | Live synchronization connected";
-    }
-
-    if(status==="CHANNEL_ERROR" || status==="TIMED_OUT") {
-      $("connectionStatus").textContent =
-        " | Live synchronization unavailable";
-      console.error("Realtime status:",status);
-    }
-  });
-
-function scheduleRefresh() {
-
-  clearTimeout(refreshTimer);
-
-  refreshTimer = setTimeout(()=>{
-    loadData();
-  },500);
-}
-
-// ======================================
-// 18. START APPLICATION
-// ======================================
-
-loadData();
-
+function fillVendorOptions(){["quoteVendor","orderVendor"].forEach(id=>$(id).innerHTML=vendors.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join(""))}
+$("vendorForm").onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));vendors.push({id:Date.now(),...d,rating:Number(d.rating),onTime:90});save();render();e.target.reset();closeModal("vendorModal");toast("Vendor added successfully")};
+$("requestForm").onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));requests.unshift({id:"PR-"+(1000+requests.length+1),...d,quantity:Number(d.quantity),budget:Number(d.budget),status:"Pending",date:new Date().toISOString().slice(0,10)});save();render();e.target.reset();closeModal("requestModal");toast("Purchase request submitted")};
+$("quoteForm").onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));quotes.unshift({id:"QT-"+(500+quotes.length+1),...d,vendorId:Number(d.vendorId),price:Number(d.price),days:Number(d.days)});save();render();e.target.reset();closeModal("quoteModal");toast("Quotation saved")};
+$("orderForm").onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));orders.unshift({id:"PO-"+(2000+orders.length+1),...d,vendorId:Number(d.vendorId),amount:Number(d.amount),status:"Submitted"});save();render();e.target.reset();closeModal("orderModal");toast("Purchase order created")};
+function decideRequest(id,status){let r=requests.find(x=>x.id===id);if(r){r.status=status;save();render();toast(`Request ${status.toLowerCase()}`)}}
+function updateOrder(id,status){let o=orders.find(x=>x.id===id);if(o){o.status=status;save();render();toast("Order status updated")}}
+function deleteVendor(id){if(!confirm("Remove this vendor from the directory?"))return;vendors=vendors.filter(v=>v.id!==id);save();render();toast("Vendor removed")}
+$("vendorSearch").addEventListener("input",render);$("requestSearch").addEventListener("input",render);
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.add("hidden")}));
+render();
 </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 </body>
 </html>
+ 
+
+ 
+
